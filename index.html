@@ -1725,6 +1725,8 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
           { label: '백업부터 하기', kind: 'primary', fn: exportJSON },
           { label: '모두 지우기', kind: 'danger', fn: function(){
               RECS = [];
+              SETTINGS.hideIntro = false;
+              writeSettings();
               saveStore();
               render();
               renderSettings();
