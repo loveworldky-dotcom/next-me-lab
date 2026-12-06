@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="description" content="시간·일정·자금·취업·논문·운동·미용·건강을 한 화면에서 기록하는 개인 기록 앱. 기록은 내 기기에만 저장됩니다.">
+<meta name="description" content="시간·일정·자금·취업·논문·운동·식단·미용·건강을 한 화면에서 기록하는 개인 기록 앱. 기록은 내 기기에만 저장됩니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -36,6 +36,7 @@
   --c-job:#46588A;
   --c-paper:#7A4E7E;
   --c-exercise:#3B7561;
+  --c-diet:#6F8434;
   --c-beauty:#A9577A;
   --c-health:#8A6A2F;
 }
@@ -60,6 +61,7 @@
     --c-job:#8A9AD1;
     --c-paper:#B98ABD;
     --c-exercise:#6FB295;
+    --c-diet:#A8C36F;
     --c-beauty:#D48AA8;
     --c-health:#C7A566;
   }
@@ -406,7 +408,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
 
     <div class="set-sec">
       <h4>앱 정보</h4>
-      <p class="set-status">넥스트미 랩 · 버전 <span id="appVersion">1.0.0</span><br>시간 · 일정 · 자금 · 취업 · 논문 · 운동 · 미용 · 건강<br>기록은 이 기기에만 저장되는 오프라인 앱입니다.</p>
+      <p class="set-status">넥스트미 랩 · 버전 <span id="appVersion">1.1.0</span><br>시간 · 일정 · 자금 · 취업 · 논문 · 운동 · 식단 · 미용 · 건강<br>기록은 이 기기에만 저장되는 오프라인 앱입니다.</p>
     </div>
   </div>
 </section>
@@ -424,7 +426,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
 (function(){
   "use strict";
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var LS_KEY = 'nextme_lab_records_v1';
   var LS_SETTINGS = 'nextme_lab_settings_v1';
 
@@ -435,6 +437,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
     {k:'job',      n:'취업', c:'var(--c-job)'},
     {k:'paper',    n:'논문', c:'var(--c-paper)'},
     {k:'exercise', n:'운동', c:'var(--c-exercise)'},
+    {k:'diet',     n:'식단', c:'var(--c-diet)'},
     {k:'beauty',   n:'미용', c:'var(--c-beauty)'},
     {k:'health',   n:'건강', c:'var(--c-health)'}
   ];
@@ -447,6 +450,8 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
   var METHOD = ['카드','계좌이체','현금','기타'];
   var SPEND_CAT = ['식비','교통','생활','업무','기타'];
   var INTENSITY = ['가볍게','보통','강하게'];
+  var MEAL = ['아침','점심','저녁','간식','야식'];
+  var FULLNESS = ['가벼움','적당함','든든함','과식'];
   var BEAUTY_ITEM = ['스킨케어','화장품','코디','시술·관리'];
 
   var FIELDS = {
@@ -496,6 +501,14 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
       {k:'intensity', l:'강도', t:'select', opts:INTENSITY, def:'보통'},
       {k:'memo', l:'메모', t:'textarea', wide:true}
     ],
+    diet: [
+      {k:'date', l:'날짜', t:'date', req:true},
+      {k:'meal', l:'끼니', t:'select', opts:MEAL, req:true, def:'아침'},
+      {k:'food', l:'먹은 것', t:'text', req:true, wide:true, ph:'예: 그릭요거트, 샐러드, 아메리카노'},
+      {k:'kcal', l:'열량(kcal)', t:'number', inputmode:'numeric', ph:'예: 450'},
+      {k:'feeling', l:'포만감', t:'select', opts:FULLNESS},
+      {k:'note', l:'메모', t:'text', wide:true, ph:'예: 탄수화물 줄임, 물 500ml'}
+    ],
     beauty: [
       {k:'item', l:'항목', t:'select', opts:BEAUTY_ITEM, def:'스킨케어'},
       {k:'date', l:'날짜', t:'date', req:true},
@@ -507,7 +520,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
       {k:'weight', l:'체중(kg)', t:'number', step:'0.1', inputmode:'decimal', ph:'60.0'},
       {k:'condition', l:'컨디션', t:'select', opts:['','1','2','3','4','5']},
       {k:'sleep', l:'수면(시간)', t:'number', step:'0.5', inputmode:'decimal', ph:'7'},
-      {k:'meds', l:'투약 / 식단', t:'text', wide:true, ph:'예: 영양제, 공복 측정'},
+      {k:'meds', l:'투약', t:'text', wide:true, ph:'예: 영양제, 공복 측정'},
       {k:'memo', l:'메모', t:'textarea', wide:true}
     ]
   };
@@ -587,6 +600,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
       case 'job': return p.org || '취업';
       case 'paper': return p.title || '논문';
       case 'exercise': return p.name || '운동';
+      case 'diet': return p.food || '식단';
       case 'beauty': return p.item || '미용';
       case 'health': return (num(p.weight) !== null ? '체중 ' + p.weight + 'kg' : '건강 기록');
       default: return '기록';
@@ -965,6 +979,56 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
     return svg + goal;
   }
 
+  /* ---------------- diet ---------------- */
+  function dietHTML(){
+    var today = todayISO();
+    var order = ['아침','점심','저녁','간식','야식'];
+    var rows = RECS.filter(function(r){ return r.category === 'diet' && recordDate(r) === today; });
+    if (!rows.length){
+      return '<p class="empty" style="padding:14px 0"><span class="mono">NO DATA</span>오늘 식단 기록이 없습니다. 식단 탭에서 끼니별로 남겨 보세요.</p>';
+    }
+    rows.sort(function(a,b){
+      var pa = a.payload || {}, pb = b.payload || {};
+      var ia = order.indexOf(pa.meal), ib = order.indexOf(pb.meal);
+      if (ia < 0) ia = 9;
+      if (ib < 0) ib = 9;
+      if (ia !== ib) return ia - ib;
+      return a.id - b.id;
+    });
+    var total = 0, hasKcal = false;
+    var html = rows.map(function(r){
+      var p = r.payload || {};
+      var k = num(p.kcal);
+      if (k !== null){ total += k; hasKcal = true; }
+      var meta = [k !== null ? won(k) + 'kcal' : '', p.feeling, p.note].filter(Boolean).join(' · ');
+      return '<div class="up" data-id="' + r.id + '">'
+           + '<span class="dday" style="border-color:var(--c-diet);color:var(--c-diet)">' + esc(p.meal || '식단') + '</span>'
+           + '<div class="body"><div class="ttl">' + esc(r.title) + '</div>'
+           + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + '</div></div>';
+    }).join('');
+
+    // 최근 7일(오늘 포함) 열량이 있는 날의 하루 평균
+    var byDay = {}, days = 0, sum = 0;
+    RECS.forEach(function(r){
+      if (r.category !== 'diet') return;
+      var d = recordDate(r);
+      var n = diffDays(d, today);
+      if (n === null || n < 0 || n > 6) return;
+      var k = num((r.payload || {}).kcal);
+      if (k === null) return;
+      if (!byDay[d]){ byDay[d] = 0; days++; }
+      byDay[d] += k;
+    });
+    Object.keys(byDay).forEach(function(d){ sum += byDay[d]; });
+    var avg = days ? Math.round(sum / days) : null;
+
+    var foot = '<div class="goal"><span>오늘 <b>' + rows.length + '건</b></span>'
+             + (hasKcal ? '<span>합계 <b>' + won(total) + ' kcal</b></span>' : '')
+             + (avg !== null ? '<span>최근 7일 하루 평균 <b>' + won(avg) + ' kcal</b> (' + days + '일)</span>' : '')
+             + '</div>';
+    return html + foot;
+  }
+
   /* ---------------- pipeline ---------------- */
   function pipelineHTML(which){
     var job = {}, paper = {};
@@ -1024,6 +1088,10 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
         return [p.refno ? 'No. ' + p.refno : '', pdl].filter(Boolean).join(' · ');
       case 'exercise':
         return [p.minutes ? p.minutes + '분' : '', p.intensity].filter(Boolean).join(' · ');
+      case 'diet':
+        var dit = [p.meal, num(p.kcal) !== null ? won(p.kcal) + 'kcal' : '', p.feeling]
+                  .filter(Boolean);
+        return dit.join(' · ');
       case 'beauty':
         return p.detail || '';
       case 'health':
@@ -1055,9 +1123,10 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
            + '</button>';
     }
     var sub = subline(r);
-    var memo = p.memo && p.memo !== sub ? '<div class="memo">' + esc(p.memo) + '</div>' : '';
+    var memoText = p.memo || p.note || '';
+    var memo = memoText && memoText !== sub ? '<div class="memo">' + esc(memoText) + '</div>' : '';
     var hasOwnDate = (r.category === 'time' || r.category === 'money' || r.category === 'exercise'
-                      || r.category === 'beauty' || r.category === 'health');
+                      || r.category === 'diet' || r.category === 'beauty' || r.category === 'health');
     var dateTag = (hasOwnDate && recordDate(r) && recordDate(r) !== todayISO())
       ? '<div class="sub">' + fmtMD(recordDate(r)) + '</div>' : '';
 
@@ -1097,7 +1166,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
   function renderList(){
     var rows = listRecords();
     var labels = { time:'시간', schedule:'일정', money:'자금', job:'취업', paper:'논문',
-                   exercise:'운동', beauty:'미용', health:'건강' };
+                   exercise:'운동', diet:'식단', beauty:'미용', health:'건강' };
     $('listTitle').textContent = CUR === 'all' ? '전체 기록' : labels[CUR] + ' 기록';
     $('listCount').textContent = rows.length + ' ENTRIES';
     if (!rows.length){
@@ -1162,6 +1231,17 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
       });
       return '최근 7일 ' + total + '분';
     }
+    if (cat === 'diet'){
+      var dkcal = 0, dcnt = 0;
+      RECS.forEach(function(r){
+        if (r.category !== 'diet' || recordDate(r) !== today) return;
+        dcnt++;
+        var dk = num((r.payload||{}).kcal);
+        if (dk) dkcal += dk;
+      });
+      if (!dcnt) return '오늘 기록 없음';
+      return dkcal ? '오늘 ' + won(dkcal) + ' kcal' : '오늘 ' + dcnt + '건';
+    }
     if (cat === 'job' || cat === 'paper'){
       var c = RECS.filter(function(r){ return r.category === cat; }).length;
       return c + '건';
@@ -1180,6 +1260,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
   function catPanel(cat){
     if (cat === 'money') return moneyHTML();
     if (cat === 'health') return weightChart();
+    if (cat === 'diet') return dietHTML();
     if (cat === 'schedule') return upcomingHTML('schedule');
     if (cat === 'job') return pipelineHTML('job');
     if (cat === 'paper') return pipelineHTML('paper');
@@ -1459,7 +1540,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
     var p = record ? (record.payload || {}) : {};
     var values = {};
     Object.keys(p).forEach(function(k){ values[k] = p[k]; });
-    if (!record && (cat === 'time' || cat === 'schedule' || cat === 'money' || cat === 'exercise' || cat === 'beauty' || cat === 'health')){
+    if (!record && (cat === 'time' || cat === 'schedule' || cat === 'money' || cat === 'exercise' || cat === 'diet' || cat === 'beauty' || cat === 'health')){
       values.date = todayISO();
     }
     if (record && FIELDS[cat].some(function(f){ return f.k === 'title'; }) && !values.title){
