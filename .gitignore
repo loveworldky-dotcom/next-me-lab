@@ -1,0 +1,6 @@
+# 개인 데이터 파일은 절대 커밋하지 않습니다 (앱 밖에서만 보관)
+*my-data*.json
+nextme-lab-2*.json
+!nextme-lab-sample.json
+.DS_Store
+Thumbs.db
