@@ -774,7 +774,9 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
     var byUid = {}, byKey = {};
     RECS.forEach(function(r){
       if (r.uid) byUid[r.uid] = r;
-      byKey[recKey(r)] = r;
+      var k = recKey(r);
+      if (!byKey[k]) byKey[k] = [];
+      byKey[k].push(r);
     });
 
     var added = 0, updated = 0, push = [];
@@ -784,7 +786,16 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
       if (!rr || !rr.uid) return;
       remoteUids[rr.uid] = true;
       if (pendSet[rr.uid]) return;
-      var local = byUid[rr.uid] || byKey[recKey(rr)] || null;
+      // 같은 uid 가 먼저. uid 가 다른 기록은 같은 키라도 다른 기록이므로,
+      // 예전(uid 없는) 기록만 키로 흡수한다(시트와 같은 규칙).
+      var local = byUid[rr.uid] || null;
+      if (!local){
+        var cands = byKey[recKey(rr)] || [];
+        for (var i = 0; i < cands.length; i++){
+          var c = cands[i];
+          if (!c.uid || c.uid.indexOf('k|') === 0){ local = c; break; }
+        }
+      }
       if (local){
         var lu = local.updated || '', ru = rr.updated || '';
         if (ru && (!lu || ru > lu)){
@@ -800,13 +811,17 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
           push.push(local);
         }
         byUid[local.uid] = local;
-        byKey[recKey(local)] = local;
+        var lk = recKey(local);
+        if (!byKey[lk]) byKey[lk] = [];
+        if (byKey[lk].indexOf(local) < 0) byKey[lk].push(local);
       } else {
         rr.id = nextId();
         if (!rr.created_at) rr.created_at = nowIso();
         RECS.push(rr);
         byUid[rr.uid] = rr;
-        byKey[recKey(rr)] = rr;
+        var rk = recKey(rr);
+        if (!byKey[rk]) byKey[rk] = [];
+        byKey[rk].push(rr);
         added++;
       }
     });
@@ -1991,7 +2006,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
     $('saveUrlBtn').addEventListener('click', function(){
       SETTINGS.scriptUrl = String($('scriptUrl').value || '').trim();
       writeSettings();
-      setSyncStatus(SETTINGS.scriptUrl ? 'URL을 저장했습니다. “지금 보내기”로 확인해 보세요.' : 'URL을 비웠습니다. 기록은 이 기기에만 저장됩니다.');
+      setSyncStatus(SETTINGS.scriptUrl ? 'URL을 저장했습니다. “시트와 맞추기”로 확인해 보세요.' : 'URL을 비웠습니다. 기록은 이 기기에만 저장됩니다.');
       toast('저장했습니다');
     });
     $('syncBtn').addEventListener('click', function(){ syncNow(false); pullFromSheet(false); });
