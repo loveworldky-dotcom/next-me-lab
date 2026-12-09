@@ -285,6 +285,40 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
 /* 닫힌 시트는 화면·보조기기에서 숨깁니다 (열 때만 보이게) */
 .sheet{visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.3,1),visibility 0s linear .22s}
 .sheet.show{visibility:visible;transition:transform .22s cubic-bezier(.2,.8,.3,1),visibility 0s}
+
+/* ---------- 투고 로드맵 ---------- */
+.sub-sum{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:10px}
+.sub-sum .c{background:var(--paper-2);padding:9px 10px;min-width:0}
+.sub-sum .k{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.sub-sum .v{display:block;font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-sum .v.hot{color:var(--out)}
+.sub-sum .v .of{font-size:11px;font-weight:500;color:var(--muted);margin-left:2px}
+.sub-sum .s{display:block;font-size:10px;color:var(--muted);margin-top:3px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-bar{display:flex;gap:3px;margin:0 0 11px}
+.sub-bar i{flex:1 1 0;height:12px;border-radius:2px;background:var(--paper-2);border:1px solid var(--line)}
+.sub-bar i.on{background:var(--c-paper);border-color:var(--c-paper)}
+.sub-bar i.now{background:var(--c-paper);border-color:var(--c-paper);opacity:.42}
+.sub-next{font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--paper-2);border-left:3px solid var(--c-paper);border-radius:0 7px 7px 0;padding:7px 9px;margin-bottom:11px;word-break:keep-all;overflow-wrap:anywhere}
+.sub-next b{font-weight:600;color:var(--ink)}
+.sub-note{border-top:1px dashed var(--line);padding-top:9px;font-size:10.5px;line-height:1.7;color:var(--muted)}
+.sub-note b{color:var(--ink-2);font-weight:600}
+.sub-note .ln{display:block}
+.subrow{cursor:pointer}
+.subrow .top{flex-wrap:wrap}
+.subrow .top .ttl{font-family:Hahmlet,serif;font-size:14.5px;line-height:1.3;letter-spacing:-.01em}
+.subrow .work{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.42;word-break:keep-all;overflow-wrap:anywhere}
+.subrow .ddx{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px;color:var(--ink-2);vertical-align:1px}
+.subrow .ddx.hot{color:var(--out);border-color:var(--out)}
+.subrow .ddx.today{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.subrow .ddx.past{opacity:.55}
+.subrow .stamp{flex:0 0 auto;font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.1em;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:1px 4px;transform:rotate(-5deg);margin-top:2px;white-space:nowrap}
+.row.done.subrow .top .ttl{text-decoration:none;color:var(--ink-2)}
+.subrow.tbd .top .ttl{color:var(--muted)}
+.subrow.tbd .work{color:var(--muted)}
+.month-sep{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:12px 12px 7px}
+.month-sep:first-child{padding-top:9px}
+.month-sep::after{content:'';flex:1;height:1px;background:var(--line)}
+@media (min-width:720px){.sub-sum .v{font-size:21px}}
 </style>
 </head>
 <body>
@@ -408,7 +442,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
 
     <div class="set-sec">
       <h4>앱 정보</h4>
-      <p class="set-status">넥스트미 랩 · 버전 <span id="appVersion">1.2.0</span><br>시간 · 일정 · 자금 · 취업 · 논문 · 운동 · 식단 · 미용 · 건강<br>기록은 이 기기에 저장되고, 구글 시트 연동을 켜면 시트·피클 미니앱과 함께 맞춰집니다.</p>
+      <p class="set-status">넥스트미 랩 · 버전 <span id="appVersion">1.2.1</span><br>시간 · 일정 · 자금 · 취업 · 논문 · 투고 · 운동 · 식단 · 미용 · 건강<br>기록은 이 기기에 저장되고, 구글 시트 연동을 켜면 시트·피클 미니앱과 함께 맞춰집니다.</p>
     </div>
   </div>
 </section>
@@ -426,7 +460,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
 (function(){
   "use strict";
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.2.1';
   var LS_KEY = 'nextme_lab_records_v1';
   var LS_SETTINGS = 'nextme_lab_settings_v1';
   var LS_DELETED = 'nextme_lab_deleted_v1';   // 시트로 아직 알리지 못한 삭제 uid
@@ -924,12 +958,207 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
     setTimeout(function(){ scrim.hidden = true; }, 200);
   }
 
+
+  /* ---------------- 투고 로드맵 (5일 1회 · 16슬롯) ----------------
+     원본: Drive 안티그래비티_자동연구소 / 5일1회_논문투고_로드맵_2026-12_2027-02.md
+     목표일은 원문 그대로, 요일은 날짜에서 계산해 표시한다.
+     완료 체크는 회차별 개별 키(localStorage)로 저장해 기존 기록(레코드)과 섞이지 않는다. */
+  var SUB_PREFIX = 'nextme_submit_v1_r';
+  var SUB_DONE = {};
+  var SUB_TOTAL = 16;
+  var SUB_TICK = '<svg viewBox="0 0 12 12"><path d="M1 6.5l3.2 3L11 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SUBMIT = [
+    {n:1,  date:'2026-12-15', j:'「한국공공관리학보」', g:'KCI 등재',
+     w:'규제포획 유형론 v2.2/2.3 — 정기훈 교수 공저',
+     d:'상시접수 · 1호 2/28 마감 → 3/31 발간', m:'표지 분리·HWP 변환 후 투고 · 심사료 6만'},
+    {n:2,  date:'2026-12-20', j:'「한국정책연구」', g:'KCI 등재',
+     w:'기재부 진입규제 유형화 (MYBOX 후보 #2)',
+     d:'상시접수 · 1호 2/15 마감 → 3/31 발간', m:'IRB 불필요 · 심사비 6만+연회비 5만'},
+    {n:3,  date:'2026-12-25', j:'「한국지방자치학회보」', g:'KCI 등재',
+     w:'지자체 규제개혁위 의례적 순응 (MYBOX 후보 #1)',
+     d:'상시접수 · 봄호 3/31 발간 · 심사 4주', m:'규제위원 5곳 경험+공공자료 · 심사료 6만+연회비 5만'},
+    {n:4,  date:'2026-12-30', j:'「현대사회와 행정」', g:'KCI 등재',
+     w:'서울시 규제샌드박스 실증특례 (MYBOX 후보 #4)',
+     d:'상시접수 · 봄호 3/31 발간', m:'법령·사례 팩트체크 보완분 활용'},
+    {n:5,  date:'2027-01-04', j:'「한국지방자치연구」', g:'KCI 등재',
+     w:'지방규제·자치법규 개선 실증 연구 (신규 1편)',
+     d:'상시접수', m:'대한지방자치학회 · KCI 등재지 확인 완료'},
+    {n:6,  date:'2027-01-09', j:'「법경제학연구」', g:'KCI 등재',
+     w:'디지털 플랫폼 과징금·제재 비례성 (12/02 세미나 확장)',
+     d:'연 3회 · 동계학술대회 연계', m:'한국법경제학회 2/3 발표 원고 겸용'},
+    {n:7,  date:'2027-01-14', j:'「한국행정연구」', g:'KCI 등재',
+     w:'석면피해구제법 재평가 (MYBOX 후보 #3)',
+     d:'상시접수', m:'기존 용역·연구 자료 재구조화'},
+    {n:8,  date:'2027-01-19', j:'「행정논총」', g:'KCI 등재',
+     w:'돌봄서비스 후속·공공전달체계 또는 박사논문 3장 심화',
+     d:'1호 1/25 마감 → 3/30 발간', m:'1차 심사 1개월(2/25 결과) · 서울대 시스템'},
+    {n:9,  date:'2027-01-24', j:'「한국행정논집」', g:'KCI 등재',
+     w:'지방정부 적극행정·면책제도 실증',
+     d:'1호 1/31 마감 → 3/31 발간', m:'행안부·중기부 자료 · 200자 원고지 150매 이내 · 심사료 6만'},
+    {n:10, date:'2027-01-29', j:'ICPP8 초록 + 「규제연구」 2차 준비', g:'국제학회',
+     w:'P23 규제포획·샌드박스 · P166 AI규제',
+     d:'ICPP8 초록 1/29 마감', m:'11/30 투고분 R&R 대응'},
+    {n:11, date:'2027-02-03', j:'「지방행정연구」', g:'KCI 등재',
+     w:'광역–기초 규제혁신 거버넌스',
+     d:'1호 2/10 마감 → 3/31 발간', m:'A4 15매 컴팩트형 · 무료 · 약 7주 초고속 발간(KRILA)'},
+    {n:12, date:'2027-02-08', j:'J. Homeland Security &amp; Emergency Mgmt', g:'SSCI Q3',
+     w:'재난관리 지방규제 합리화 (영문판)',
+     d:'상시접수', m:'한경이 공저 · 무료 · 재난규제 기획안 확장'},
+    {n:13, date:'2027-02-13', j:'「한국정책학회보」', g:'KCI 우수등재',
+     w:'AI·플랫폼 자율규제 vs 법적규제',
+     d:'상시접수', m:'ICPP8 P166 국문판 · 우수등재지 1편 확보'},
+    {n:14, date:'2027-02-18', j:'Lex Localis', g:'SSCI Q4',
+     w:'지자체 규제개혁 영문 단신·사례',
+     d:'상시접수 · 1차 17일', m:'JAPP·IRAS 비겹침 · 결과에 따라 재투고 슬롯 전환 가능'},
+    {n:15, date:'2027-02-23', j:'「한국자치행정학보」', g:'KCI 등재',
+     w:'규제개혁·지방자치 제도 개선 사례 연구',
+     d:'연 4회 발행', m:'「입법과 정책」 제외 대체'},
+    {n:16, date:'2027-02-28', j:'「한국공공관리학보」 또는 R&amp;R 재투고', g:'KCI 등재',
+     w:'12~1월 투고분 수정재심 일괄 마감 또는 신규 1편 추가',
+     d:'1호 2/28 마감 → 3/31 발간', m:'3월 출판 실적 확정용 최종 점검'}
+  ];
+
+  function subPad(n){ n = String(n); return n.length < 2 ? '0' + n : n; }
+  function subKey(n){ return SUB_PREFIX + subPad(n); }
+
+  function loadSubDone(){
+    SUB_DONE = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(SUB_PREFIX) !== 0) continue;
+        if (localStorage.getItem(k) === 'done') SUB_DONE[k.slice(SUB_PREFIX.length)] = 1;
+      }
+    } catch(e){}
+  }
+  function isSubDone(n){ return !!SUB_DONE[subPad(n)]; }
+  function setSubDone(n, on){
+    var id = subPad(n);
+    try {
+      if (on){ localStorage.setItem(subKey(n), 'done'); SUB_DONE[id] = 1; }
+      else { localStorage.removeItem(subKey(n)); delete SUB_DONE[id]; }
+    } catch(e){}
+  }
+  function subDoneCount(){
+    var c = 0;
+    SUBMIT.forEach(function(s){ if (isSubDone(s.n)) c++; });
+    return c;
+  }
+  function nextSubSlot(){
+    var today = todayISO(), next = null, past = null;
+    SUBMIT.forEach(function(s){
+      if (isSubDone(s.n)) return;
+      var dd = diffDays(s.date, today);
+      if (dd === null) return;
+      if (dd >= 0){ if (!next) next = s; }
+      else past = s;
+    });
+    return next || past || null;
+  }
+  function subGradeColor(g){
+    if (!g) return 'var(--muted)';
+    if (g.indexOf('SSCI') >= 0) return 'var(--c-job)';
+    if (g.indexOf('우수등재') >= 0) return 'var(--c-paper)';
+    if (g.indexOf('국제') >= 0) return 'var(--c-schedule)';
+    if (g.indexOf('미정') >= 0) return 'var(--muted)';
+    return 'var(--ink-2)';
+  }
+  function subTickHTML(n, done){
+    return '<span class="tick' + (done ? ' on' : '') + '" aria-hidden="true">' + (done ? SUB_TICK : '') + '</span>';
+  }
+
+  function submitSummaryHTML(){
+    var done = subDoneCount();
+    var today = todayISO();
+    var next = nextSubSlot();
+    var nd = next ? diffDays(next.date, today) : null;
+    var hot = (nd !== null && nd <= 2) ? ' hot' : '';
+    var bar = SUBMIT.map(function(s){
+      var cls = isSubDone(s.n) ? 'on' : '';
+      if (next && next.n === s.n) cls += (cls ? ' ' : '') + 'now';
+      return '<i class="' + cls + '"></i>';
+    }).join('');
+
+    var nextCell = next
+      ? '<span class="v' + hot + '">' + (nd === null ? '—' : ddayText(nd)) + '</span>'
+        + '<span class="s">' + next.n + '회 · ' + fmtMD(next.date) + '</span>'
+      : '<span class="v">—</span><span class="s">남은 슬롯 없음</span>';
+
+    var nextLine = next
+      ? '<div class="sub-next"><b>' + next.n + '회 · ' + esc(fmtMD(next.date)) + '</b> — '
+        + esc(next.j) + (next.w ? ' · ' + esc(next.w) : '') + '</div>'
+      : '';
+
+    return '<div class="sub-sum">'
+         +   '<div class="c"><span class="k">투고 완료</span>'
+         +     '<span class="v">' + done + '<span class="of">/ ' + SUB_TOTAL + '</span></span>'
+         +     '<span class="s">' + (done ? '남은 ' + (SUB_TOTAL - done) + '회' : '회차를 눌러 체크') + '</span></div>'
+         +   '<div class="c"><span class="k">다음 슬롯</span>' + nextCell + '</div>'
+         + '</div>'
+         + '<div class="sub-bar" aria-hidden="true">' + bar + '</div>'
+         + nextLine
+         + '<div class="sub-note">'
+         +   '<span class="ln"><b>기투고</b> 「한국사회와 행정연구」 행정부담·PSM 설문(n=142) — 12/09 접수 확인 · 2/28 발간 대기</span>'
+         +   '<span class="ln"><b>구성</b> 16슬롯 = 신규 10~11편 + 12~1월 투고분 R&amp;R·영문 전환 5~6편 · 비용 85~125만 원</span>'
+         +   '<span class="ln"><b>체크</b> 회차를 누르면 이 기기에 저장됩니다(회차별 개별 저장)</span>'
+         + '</div>';
+  }
+
+  function subRowHTML(s){
+    var done = isSubDone(s.n);
+    var dd = diffDays(s.date, todayISO());
+    var ddCls = 'ddx';
+    if (dd === 0) ddCls += ' today';
+    else if (dd !== null && dd < 0) ddCls += ' past';
+    else if (dd !== null && dd <= 5) ddCls += ' hot';
+    var note = [s.d, s.m].filter(Boolean).join(' · ');
+    return '<article class="row subrow' + (done ? ' done' : '') + (s.tbd ? ' tbd' : '') + '"'
+         + ' data-submit="' + s.n + '" role="button" aria-pressed="' + (done ? 'true' : 'false') + '">'
+         + '<div class="bar" style="background:' + (s.tbd ? 'var(--muted)' : 'var(--c-paper)') + '"></div>'
+         + '<div class="main">'
+         +   '<div class="top"><span class="ttl">' + s.j + '</span>'
+         +     (s.g && s.g !== '—' ? '<span class="st" style="color:' + subGradeColor(s.g) + '">' + esc(s.g) + '</span>' : '')
+         +     (done ? '<span class="stamp">투고 완료</span>' : '')
+         +   '</div>'
+         +   '<div class="sub"><span class="' + ddCls + '">' + (dd === null ? '—' : ddayText(dd)) + '</span>'
+         +     esc(fmtMD(s.date)) + '</div>'
+         +   '<div class="work">' + esc(s.w) + '</div>'
+         +   (note ? '<div class="memo">' + esc(note) + '</div>' : '')
+         + '</div>'
+         + subTickHTML(s.n, done)
+         + '<span class="id">' + subPad(s.n) + '</span>'
+         + '</article>';
+  }
+
+  function submitListHTML(){
+    var out = '', m = '';
+    SUBMIT.forEach(function(s){
+      var mm = s.date.slice(0, 7);
+      if (mm !== m){ m = mm; out += '<div class="month-sep">' + (+mm.slice(5, 7)) + '월 · ' + mm.slice(0, 4) + '</div>'; }
+      out += subRowHTML(s);
+    });
+    return out;
+  }
+
+  function toggleSubmit(n){
+    var on = !isSubDone(n);
+    setSubDone(n, on);
+    render();
+    if (typeof toast === 'function') toast(on ? n + '회 투고 완료로 표시했습니다' : n + '회 표시를 지웠습니다');
+  }
+
+  function submitTabHTML(){
+    return '<button class="tab' + (CUR === 'submit' ? ' on' : '') + '" data-cat="submit">'
+         + '<span class="dot" style="background:var(--c-paper)"></span>투고</button>';
+  }
+
   /* ---------------- tabs ---------------- */
   function buildTabs(){
     var html = '<button class="tab all' + (CUR === 'all' ? ' on' : '') + '" data-cat="all">전체</button>';
     CATS.forEach(function(c){
       html += '<button class="tab' + (CUR === c.k ? ' on' : '') + '" data-cat="' + c.k + '">'
             + '<span class="dot" style="background:' + c.c + '"></span>' + c.n + '</button>';
+      if (c.k === 'paper') html += submitTabHTML();   // 투고 일정표는 논문 옆에
     });
     $('tabs').innerHTML = html;
   }
@@ -1328,6 +1557,12 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
   }
 
   function renderList(){
+    if (CUR === 'submit'){
+      $('listTitle').textContent = '투고 일정표';
+      $('listCount').textContent = subDoneCount() + ' / ' + SUB_TOTAL + ' 완료';
+      $('list').innerHTML = submitListHTML();
+      return;
+    }
     var rows = listRecords();
     var labels = { time:'시간', schedule:'일정', money:'자금', job:'취업', paper:'논문',
                    exercise:'운동', diet:'식단', beauty:'미용', health:'건강' };
@@ -1347,6 +1582,12 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
     var month = todayISO().slice(0,7);
     var m = monthMoney(month);
     var dash = $('dash');
+    if (CUR === 'submit'){
+      dash.innerHTML = '<section class="card span2"><h3><span class="num">§</span> 투고 로드맵'
+        + ' <span class="aside">2026-12-10 ~ 02-28 · 5일 1회</span></h3>'
+        + submitSummaryHTML() + '</section>';
+      return;
+    }
     if (CUR !== 'all'){
       dash.innerHTML = '<section class="card span2"><h3><span class="num">§</span> '
         + CAT[CUR].n + ' 요약 <span class="aside">' + catSummary(CUR) + '</span></h3>'
@@ -1443,6 +1684,9 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
     var d = new Date();
     $('stamp').textContent = d.getFullYear() + '.' + pad(d.getMonth()+1) + '.' + pad(d.getDate())
       + ' (' + WD[d.getDay()] + ') · ' + RECS.length + ' ENTRIES · LOCAL';
+    var board = (CUR === 'submit');
+    $('fab').style.display = board ? 'none' : '';
+    $('addTop').style.display = board ? 'none' : '';
     buildTabs();
     renderGauge();
     renderDash();
@@ -1933,6 +2177,11 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
     });
 
     $('list').addEventListener('click', function(ev){
+      if (CUR === 'submit'){                      // 투고 일정표: 행을 누르면 완료 표시
+        var srow = ev.target.closest('[data-submit]');
+        if (srow){ ev.stopPropagation(); toggleSubmit(Number(srow.getAttribute('data-submit'))); }
+        return;
+      }
       var tick = ev.target.closest('[data-act="done"]');
       if (tick){
         ev.stopPropagation();
@@ -2073,6 +2322,7 @@ h1{font-family:Hahmlet,serif;font-size:30px;line-height:1.15;letter-spacing:-.02
   /* ---------------- boot ---------------- */
   function boot(){
     readSettings();
+    loadSubDone();
     RECS = loadStore();
     wire();
     render();

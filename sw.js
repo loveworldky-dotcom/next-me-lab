@@ -1,6 +1,6 @@
 /* 넥스트미 랩 — 오프라인 캐시 Service Worker
    앱 껍데기(HTML·manifest·아이콘)만 캐시합니다. 기록은 브라우저 localStorage에 있습니다. */
-const CACHE = 'nextme-lab-v3';
+const CACHE = 'nextme-lab-v4';
 const ASSETS = [
   './',
   './index.html',
