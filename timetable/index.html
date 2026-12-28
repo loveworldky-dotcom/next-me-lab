@@ -581,6 +581,30 @@ button:active { transform: scale(.97); }
   gap: 6px;
   flex-wrap: wrap;
 }
+.mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--fill);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.mode-btn {
+  height: 40px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--quiet);
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.mode-btn.on {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgb(0 0 0 / .08);
+}
+.tag.once { color: var(--self); }
+.field.hidden { display: none; }
 .day-btn {
   width: 40px;
   height: 40px;
@@ -665,10 +689,14 @@ button:active { transform: scale(.97); }
 <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="sheetTitle">루틴 추가</h2>
+      <h2 class="sheet-title" id="sheetTitle">할 일 추가</h2>
       <button type="button" class="icon-btn" id="closeAdd" aria-label="닫기">
         <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
+    </div>
+    <div class="mode-toggle" role="tablist" aria-label="추가 유형">
+      <button type="button" class="mode-btn on" id="modeOnce" data-mode="once">오늘만 할 일</button>
+      <button type="button" class="mode-btn" id="modeRepeat" data-mode="repeat">반복 루틴</button>
     </div>
     <div class="field-row">
       <div class="field">
@@ -691,7 +719,7 @@ button:active { transform: scale(.97); }
       <label for="fSub">메모 (선택)</label>
       <input id="fSub" type="text" placeholder="짧은 설명이나 목표">
     </div>
-    <div class="field">
+    <div class="field hidden" id="repeatDaysField">
       <label>반복 요일 (비우면 매일)</label>
       <div class="days-pick" id="daysPick">
         <button type="button" class="day-btn" data-d="1">월</button>
@@ -826,6 +854,7 @@ button:active { transform: scale(.97); }
       (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DAY_NAMES[dow] + '요일' + (isToday ? ' · ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) : '');
 
     var dayItems = allItems().filter(function (it) {
+      if (it.onlyDate) return it.onlyDate === dk;
       if (it.days && it.days.length && it.days.indexOf(dow) === -1) return false;
       return true;
     });
@@ -901,6 +930,7 @@ button:active { transform: scale(.97); }
 
         var nodeCls = 'node ' + (isWeek ? 'week' : it.kind);
         var tags = '';
+        if (it.onlyDate) tags += '<span class="tag once">이날만</span>';
         if (isWeek) tags += '<span class="tag week">' + esc(daysLabel(it.days)) + '</span>';
         if (isNext) tags += '<span class="tag next">다음</span>';
 
@@ -981,17 +1011,31 @@ button:active { transform: scale(.97); }
   // Add sheet
   var scrim = document.getElementById('scrim');
   var selectedDays = [];
+  var addMode = 'once';
+
+  function setAddMode(mode) {
+    addMode = mode;
+    document.getElementById('modeOnce').classList.toggle('on', mode === 'once');
+    document.getElementById('modeRepeat').classList.toggle('on', mode === 'repeat');
+    document.getElementById('repeatDaysField').classList.toggle('hidden', mode !== 'repeat');
+    var d = targetDate();
+    document.getElementById('modeOnce').textContent = (dayOffset === 0 ? '오늘만' : (d.getMonth() + 1) + '/' + d.getDate() + '만') + ' 할 일';
+  }
 
   function openSheet() {
     document.getElementById('fTitle').value = '';
     document.getElementById('fSub').value = '';
     selectedDays = [];
     document.querySelectorAll('#daysPick .day-btn').forEach(function (b) { b.classList.remove('on'); });
+    setAddMode('once');
     scrim.classList.add('open');
   }
   function closeSheet() {
     scrim.classList.remove('open');
   }
+
+  document.getElementById('modeOnce').addEventListener('click', function () { setAddMode('once'); });
+  document.getElementById('modeRepeat').addEventListener('click', function () { setAddMode('repeat'); });
 
   document.getElementById('openAdd').addEventListener('click', openSheet);
   document.getElementById('closeAdd').addEventListener('click', closeSheet);
@@ -1018,15 +1062,21 @@ button:active { transform: scale(.97); }
     var kind = document.getElementById('fKind').value || 'self';
     var sub = document.getElementById('fSub').value.trim();
     var arr = loadCustom();
-    arr.push({
+    var item = {
       id: 'c_' + Date.now().toString(36),
       time: time,
       title: title,
       sub: sub,
       kind: kind,
-      days: selectedDays.length ? selectedDays.slice().sort() : null,
       custom: true
-    });
+    };
+    if (addMode === 'once') {
+      item.onlyDate = dateKey(targetDate());
+      item.days = null;
+    } else {
+      item.days = selectedDays.length ? selectedDays.slice().sort() : null;
+    }
+    arr.push(item);
     saveCustom(arr);
     closeSheet();
     render();

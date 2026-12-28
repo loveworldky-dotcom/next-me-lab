@@ -1,7 +1,7 @@
 /* 매일 루틴 시간표 — 오프라인 캐시 Service Worker
    앱 껍데기(HTML·manifest·아이콘)만 캐시합니다. 체크 기록은 브라우저 localStorage에 있습니다. */
 const CACHE_PREFIX = 'daily-timetable-';
-const CACHE = CACHE_PREFIX + 'v1';
+const CACHE = CACHE_PREFIX + 'v2';
 const ASSETS = [
   './',
   './index.html',
